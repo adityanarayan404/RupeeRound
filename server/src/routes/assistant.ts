@@ -12,10 +12,17 @@ assistantRouter.post('/chat', async (req, res) => {
     z.object({
       messages: z
         .array(
-          z.object({
-            role: z.enum(['user', 'assistant']),
-            content: z.string().trim().min(1).max(500, 'Keep each message under 500 characters'),
-          }),
+          // The 500 limit is for what the person types; earlier AI replies sent back as history can be longer.
+          z.discriminatedUnion('role', [
+            z.object({
+              role: z.literal('user'),
+              content: z.string().trim().min(1).max(500, 'Keep each message under 500 characters'),
+            }),
+            z.object({
+              role: z.literal('assistant'),
+              content: z.string().trim().min(1).max(6000),
+            }),
+          ]),
         )
         .min(1)
         .max(20)
