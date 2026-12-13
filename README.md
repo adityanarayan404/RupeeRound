@@ -477,7 +477,7 @@ RupeeRound/
 **Requirements:** Node.js 22+, pnpm 10 (`npm i -g pnpm@10`), and a MongoDB connection string (Atlas free tier works; transactions need a replica set, which Atlas provides).
 
 ```bash
-git clone https://github.com/VrxGhost/RupeeRound.git
+git clone https://github.com/adityanarayan404/RupeeRound.git
 cd RupeeRound
 pnpm install
 cp server/.env.example server/.env   # fill in MONGODB_URI and JWT_SECRET (GROQ_API_KEY optional)
