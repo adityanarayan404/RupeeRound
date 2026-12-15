@@ -6,6 +6,7 @@ import Logo from '@/components/Logo'
 import ProgressRing from '@/components/ProgressRing'
 import { cn } from '@/lib/cn'
 import { ONBOARDED_KEY, storage } from '@/lib/storage'
+import { useDemoLogin } from '@/lib/useDemoLogin'
 
 function PayArt() {
   return (
@@ -81,6 +82,7 @@ const SLIDES: { title: string; body: string; art: ReactNode }[] = [
 
 export default function Onboarding() {
   const navigate = useNavigate()
+  const demo = useDemoLogin()
   const trackRef = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)
   const last = index === SLIDES.length - 1
@@ -100,12 +102,25 @@ export default function Onboarding() {
     <div className="flex h-full flex-col">
       <div className="pt-safe flex items-center justify-between px-5">
         <Logo size={36} />
-        {!last && (
-          <button type="button" onClick={finish} className="rounded-full px-3 py-2 text-sm font-semibold text-muted hover:text-ink">
-            Skip
-          </button>
-        )}
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="sm"
+            className="rounded-full"
+            loading={demo.busy}
+            onClick={() => void demo.start()}
+            icon={<Sparkles className="size-4" />}
+          >
+            Try the demo
+          </Button>
+          {!last && (
+            <button type="button" onClick={finish} className="rounded-full px-3 py-2 text-sm font-semibold text-muted hover:text-ink">
+              Skip
+            </button>
+          )}
+        </div>
       </div>
+      {demo.error && <p className="px-5 pt-2 text-right text-xs text-loss">{demo.error}</p>}
 
       <div
         ref={trackRef}

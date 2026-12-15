@@ -1,4 +1,5 @@
 import {
+  DEMO_PHONE,
   DROP_REACTIONS,
   INCOME_TYPES,
   RISK_HORIZONS,
@@ -79,6 +80,10 @@ meRouter.patch('/risk-profile', async (req, res) => {
 meRouter.post('/pin', async (req, res) => {
   const { currentPin, newPin } = parse(z.object({ currentPin: pinField, newPin: pinField }), req.body)
   const user = await currentUser(res.locals.userId)
+  // The demo account is shared by every visitor, so its PIN must stay 1234.
+  if (user.phone === DEMO_PHONE) {
+    throw new HttpError(403, 'demo_pin_locked', "The demo account's PIN can't be changed. Create your own account to try this.")
+  }
   await verifyUserPin(user, currentPin)
   user.pinHash = await hashSecret(newPin)
   await user.save()

@@ -1,4 +1,5 @@
 import {
+  DEMO_PIN,
   FUND_CATEGORY_LABELS,
   MAX_PAYMENT_PAISE,
   calculateRoundUp,
@@ -30,6 +31,7 @@ import { formatRupees2, sanitizeAmountInput } from '@/lib/format'
 import { CATEGORY_ICONS, QUICK_MERCHANTS } from '@/lib/merchants'
 import type { ScannedPayment } from '@/lib/upi'
 import { invalidateMoney, useApi } from '@/lib/useApi'
+import { isDemoUser } from '@/lib/useDemoLogin'
 
 function Row({ label, value, strong, tone }: { label: string; value: string; strong?: boolean; tone?: 'gain' }) {
   return (
@@ -427,6 +429,11 @@ export default function Pay() {
           shakeKey={shake}
           disabled={busy}
         />
+        {isDemoUser(user) && (
+          <p className="mt-3 text-center text-xs text-muted">
+            Demo account PIN: <span className="font-semibold text-ink">{DEMO_PIN}</span>
+          </p>
+        )}
       </Sheet>
     </Screen>
   )

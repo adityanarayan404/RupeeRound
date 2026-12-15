@@ -14,7 +14,7 @@ pnpm workspace with three packages:
 
 - Node.js 22+ and pnpm 10, pinned in `.mise.toml`; use `pnpm`, never npm or yarn
 - `pnpm dev` - runs API (port 4000) and Vite (port 8443) together; Vite proxies `/api` to the API
-- `pnpm seed` - resets the demo account (phone 98765 43210, PIN 1234)
+- `pnpm seed` - resets the demo account (phone 98765 43210, PIN 1234). The API also resets it on every demo login (`server/src/services/demo.ts`): 3 payments today and a wallet above the Small Cap minimum. Its PIN can't be changed.
 - `pnpm test` - unit tests for the shared money/metrics logic and the server advisor rules
 - `pnpm typecheck` - TypeScript across all packages
 - `pnpm build` - production build of the client
@@ -41,7 +41,7 @@ pnpm workspace with three packages:
 - `server/src/index.ts` - connects to MongoDB, seeds the three funds, starts the API
 - `server/src/app.ts` - middleware and route mounting; all routes except `/api/auth` and `/api/health` require a Bearer JWT
 - `server/src/routes/` - one router per resource (auth, me, transactions, wallet, funds, investments, portfolio, goals, advisor); request bodies are validated with zod via `parse()`
-- `server/src/services/` - auth (PIN hashing, JWT, PIN lockout), wallet, funds (mfapi.in NAV fetching and caching)
+- `server/src/services/` - auth (PIN hashing, JWT, PIN lockout, which never applies to the demo account), wallet, funds (mfapi.in NAV fetching and caching), demo (resets the shared demo account; `POST /api/auth/demo` is the one-tap demo login)
 - `server/src/models/` - Mongoose models
 - `server/src/utils/serialize.ts` - converts documents to the DTOs in `shared/src/types.ts`
 - Errors: throw `HttpError(status, code, message)`; the handler returns `{ error: { code, message, details } }`
@@ -53,7 +53,8 @@ Start with task-relevant files below. Only follow imports or inspect other files
 - `client/src/main.tsx` - React entrypoint; imports `src/index.css`, registers the service worker in production
 - `client/src/App.tsx` - providers and routes
 - `client/src/index.css` - Tailwind v4 import, colour tokens for light and dark, animations
-- `client/src/components/PhoneFrame.tsx` - full screen on phones, centred 390×844 phone frame on desktop; also owns the overlay layer for sheets, toasts and confetti
+- `client/src/components/PhoneFrame.tsx` - full screen on phones; on desktop a phone frame laid out at 300×649 and scaled to fill the window, with `ProjectPanel` (what the project is, links to each feature, tech stack) beside it when there is room and `FullscreenHint` top right; also owns the overlay layer for sheets, toasts and confetti
+- `client/src/lib/useDemoLogin.ts` - one-tap demo login used by the welcome screen, login screen and `ProjectPanel`; `isDemoUser()` shows the demo PIN where a PIN is asked
 - `client/src/layouts/AppLayout.tsx` - tab screens plus `TabBar` (Home · Transactions · raised Scan · Portfolio · AI Advisor; Settings opens from the avatar on Home); `/funds` and `/goals` also use it
 - Routes: `/` Home, `/transactions`, `/pay` (`?scan=1` opens the QR scanner), `/portfolio`, `/funds` (compare) and `/funds/:id`, `/backtest` ("What if?": spending-profile round-ups replayed at real past NAVs via `shared/src/backtest.ts`, computed in the browser), `/advisor` (AI Advisor chat, its own fixed layout), `/settings`; `/goals` and `/ai` redirect to `/advisor`
 - `client/src/components/QrScanner.tsx` + `client/src/lib/upi.ts` - UPI QR scanning with `jsqr` (live camera needs HTTPS or localhost; photo fallback works everywhere)
@@ -67,7 +68,7 @@ Start with task-relevant files below. Only follow imports or inspect other files
 
 ## Design
 
-- Mobile only, sized for a 6.5-inch phone (414×896); the root font size is 15px for a compact, refined layout. On desktop `PhoneFrame` keeps that aspect ratio and scales down on short screens. Sheets, toasts and fixed bars position `absolute` inside the phone frame, never `fixed` to the browser window.
+- Mobile only, for phones 375–414 px wide; the root font size is 15px for a compact, refined layout. On desktop `PhoneFrame` lays the app out at 300×649 (the 414:896 shape, for a large zoomed-in look) and scales the whole phone to fill the window height, so the layout never reflows; `FullscreenHint` offers full screen on desktop. Sheets, toasts and fixed bars position `absolute` inside the phone frame, never `fixed` to the browser window.
 - Premium monochrome palette: near-black, very dark brown surfaces and warm white, exposed as Tailwind colours `bg`, `card`, `subtle`, `tan`, `line`, `line-strong`, `ink`, `muted`, `primary`, `primary-strong`, `on-primary`, `accent`, `accent-soft`, `gain`, `loss`. Use these tokens (e.g. `bg-card text-ink`), not raw hex, so both themes work.
 - Dark theme by default with a light (white/black) toggle (`.dark` class on `<html>`); check both when changing UI.
 - Typography: Inter for UI and numbers (large money figures use `font-light`), Instrument Serif via `font-display` for page titles and greetings, `eyebrow` for small uppercase section labels.

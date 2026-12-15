@@ -1,8 +1,9 @@
-import type {
-  AuthResponse,
-  CheckPhoneResponse,
-  OtpRequestResponse,
-  OtpVerifyResponse,
+import {
+  DEMO_PHONE,
+  type AuthResponse,
+  type CheckPhoneResponse,
+  type OtpRequestResponse,
+  type OtpVerifyResponse,
 } from '@rupeeround/shared'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -17,6 +18,7 @@ import {
   verifySignupToken,
   verifyUserPin,
 } from '../services/auth.ts'
+import { resetDemoAccount } from '../services/demo.ts'
 import { getOrCreateWallet } from '../services/wallet.ts'
 import { HttpError, parse } from '../utils/http.ts'
 import { toUserDTO } from '../utils/serialize.ts'
@@ -99,6 +101,23 @@ authRouter.post('/login', async (req, res) => {
   if (!user) throw new HttpError(404, 'not_registered', 'No account for this number yet. Sign up first.')
 
   await verifyUserPin(user, pin)
+  if (user.phone === DEMO_PHONE) {
+    res.json(await demoSession())
+    return
+  }
   const body: AuthResponse = { token: signSessionToken(user.id), user: toUserDTO(user) }
   res.json(body)
 })
+
+// One-tap "Try the demo": the demo PIN is public, so this skips the phone and PIN screens.
+authRouter.post('/demo', async (_req, res) => {
+  res.json(await demoSession())
+})
+
+/** Every visitor to the shared demo account starts from the same fresh state. */
+async function demoSession(): Promise<AuthResponse> {
+  await resetDemoAccount()
+  const user = await User.findOne({ phone: DEMO_PHONE })
+  if (!user) throw new HttpError(500, 'demo_reset_failed', 'Could not prepare the demo account. Please try again.')
+  return { token: signSessionToken(user.id), user: toUserDTO(user) }
+}

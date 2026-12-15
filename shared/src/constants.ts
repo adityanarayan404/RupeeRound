@@ -12,6 +12,13 @@ export const PHONE_REGEX = /^[6-9]\d{9}$/
 export const PIN_REGEX = /^\d{4}$/
 export const OTP_LENGTH = 6
 
+/**
+ * The shared demo account. It resets on every demo login, its PIN can't be
+ * changed, and wrong PINs never lock it.
+ */
+export const DEMO_PHONE = '9876543210'
+export const DEMO_PIN = '1234'
+
 /** Largest single simulated payment: ₹1,00,000. */
 export const MAX_PAYMENT_PAISE = 1_00_000_00
 /** Largest single simulated top-up: ₹50,000. */

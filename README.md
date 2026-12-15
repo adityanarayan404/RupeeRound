@@ -35,7 +35,7 @@ A mobile-first micro-investing app that turns the spare change from everyday UPI
 | **API** (Render) | https://rupeeround.onrender.com |
 | **API health check** | https://rupeeround.onrender.com/api/health → `{"ok":true}` |
 
-Log in with **98765 43210** and PIN **1234**, or create a new account with any 10-digit number starting with 6–9 and OTP **123456**.
+Tap **Try the demo account** for a one-tap login, or log in with **98765 43210** and PIN **1234**. The demo account resets for every visitor. You can also create a new account with any 10-digit number starting with 6–9 and OTP **123456**. On a desktop, the panel beside the phone links to every feature.
 
 > **First load can take up to 50 seconds.** The API runs on Render's free plan, which sleeps after about 15 minutes without traffic. Open the health check link once to wake it up, then the app responds normally.
 
@@ -121,7 +121,7 @@ The two core rules are small, pure functions shared by the client and the server
 
 ## UI walkthrough
 
-The app is designed for a 6.5-inch phone (414×896) in a premium monochrome palette: near-black and very dark brown surfaces with warm white text, Inter for UI and numbers, and Instrument Serif for headings.
+The app is designed for phones 375–414 px wide (on desktop, shown in a scaled phone frame) in a premium monochrome palette: near-black and very dark brown surfaces with warm white text, Inter for UI and numbers, and Instrument Serif for headings.
 
 | Home |
 |:---:|
@@ -425,6 +425,7 @@ All routes are under `/api`. Everything except `/auth` and `/health` needs `Auth
 | Method | Route | Purpose |
 |---|---|---|
 | `GET` | `/health` | Liveness check |
+| `POST` | `/auth/demo` | One-tap login to the demo account (resets it first) |
 | `POST` | `/auth/check-phone` | Is this number already registered? |
 | `POST` | `/auth/otp/request` | Send an OTP (demo code in the prototype) |
 | `POST` | `/auth/otp/verify` | Verify the OTP → sign-up token or login step |
@@ -515,7 +516,7 @@ New accounts work with any 10-digit number starting with 6–9.
 | Command | What it does |
 |---|---|
 | `pnpm dev` | Runs the API and Vite together (Vite proxies `/api`) |
-| `pnpm seed` | Resets the demo account |
+| `pnpm seed` | Resets the demo account (the API also does this on every demo login) |
 | `pnpm test` | Unit tests for shared money/metrics logic and the advisor rules |
 | `pnpm typecheck` | TypeScript across all packages |
 | `pnpm build` | Production build of the client |
@@ -527,13 +528,13 @@ New accounts work with any 10-digit number starting with 6–9.
 
 Use the [live app](https://rupee-round.vercel.app) or a local run. Wake the API first by opening the [health check](https://rupeeround.onrender.com/api/health) a minute before presenting.
 
-1. **Log in** with 98765 43210 and PIN 1234. Home shows ₹68 in the wallet, just short of the ₹100 minimum for the Motilal Oswal Smallcap 250 index fund.
+1. **Tap Try the demo account** (or log in with 98765 43210 and PIN 1234). Home shows ₹18 of spare change from 3 payments today and about ₹172 in the round-up wallet, enough for the ₹100 minimum of the Motilal Oswal Smallcap 250 index fund.
 2. **Tap Scan** → *Use a demo shop QR* (or scan any real UPI QR). The shop and amount fill in and the round-up breakdown appears. Pay with PIN 1234 and see the receipt.
-3. **Home → Compare funds.** Live NAVs and 1M/3M/1Y/3Y returns. Open a fund: if the balance is below the minimum it carries forward. **Add money**, then **Invest**.
+3. **Home → Compare funds.** Live NAVs and 1M/3M/1Y/3Y returns. Open the Small Cap fund and **Invest**. Open the Mid Cap fund (₹500 minimum) to see the balance carry forward, with **Add money** to top up the difference.
 4. **Portfolio.** See the new units at today's NAV.
 5. **AI Advisor.** Ask *"How long until I can invest?"*, *"Is small cap risky?"* or *"Tell me about Parag Parikh Flexi Cap"*. Then try an off-topic question to see the guardrail.
 
-Run `pnpm seed` again to reset. Because local and production share the same Atlas database, this also resets the demo account on the live app.
+The demo account resets to this state on every demo login, so each visitor starts fresh. Its PIN can't be changed. `pnpm seed` does the same reset by hand; local and production share the same Atlas database, so either one also resets the demo account on the live app.
 
 ---
 
@@ -627,7 +628,7 @@ Run once from a laptop whose `server/.env` points at the production Atlas databa
 pnpm seed
 ```
 
-This only resets the demo user (98765 43210) and leaves other accounts alone.
+This only resets the demo user (98765 43210) and leaves other accounts alone. After the first seed, the API resets the demo account itself on every demo login.
 
 ### Troubleshooting
 

@@ -191,7 +191,7 @@
 
 /*
  * Phone frame: real phones use their safe areas; the desktop frame mimics an
- * 6.5-inch phone (414×896 points, Dynamic Island status bar).
+ * iPhone (Dynamic Island status bar), laid out at 300×649 and scaled to fit the window.
  */
 .phone {
   --safe-top: env(safe-area-inset-top, 0px);

@@ -1,3 +1,4 @@
+import { DEMO_PHONE, DEMO_PIN } from '@rupeeround/shared'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { config } from '../config.ts'
@@ -49,9 +50,17 @@ export function verifySignupToken(token: string): string {
 
 /**
  * Checks a 4-digit PIN. Five wrong tries lock the account for 15 minutes,
- * because a 4-digit PIN is otherwise easy to guess.
+ * because a 4-digit PIN is otherwise easy to guess. The shared demo account is
+ * never locked (its PIN is public), so one visitor can't lock out the next.
  */
 export async function verifyUserPin(user: UserDocument, pin: string): Promise<void> {
+  if (user.phone === DEMO_PHONE) {
+    if (!(await compareSecret(pin, user.pinHash))) {
+      throw new HttpError(401, 'wrong_pin', `Wrong PIN. The demo account's PIN is ${DEMO_PIN}.`)
+    }
+    return
+  }
+
   if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
     const minutes = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60_000)
     throw new HttpError(423, 'pin_locked', `Too many wrong PINs. Try again in ${minutes} min.`, {

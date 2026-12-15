@@ -1,5 +1,5 @@
-import { PHONE_REGEX, type CheckPhoneResponse, type OtpRequestResponse } from '@rupeeround/shared'
-import { ShieldCheck } from 'lucide-react'
+import { DEMO_PHONE, DEMO_PIN, PHONE_REGEX, type CheckPhoneResponse, type OtpRequestResponse } from '@rupeeround/shared'
+import { ShieldCheck, Sparkles } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import Button from '@/components/Button'
@@ -7,9 +7,11 @@ import Logo from '@/components/Logo'
 import Screen from '@/components/Screen'
 import TextField from '@/components/TextField'
 import { api, errorMessage } from '@/lib/api'
+import { useDemoLogin } from '@/lib/useDemoLogin'
 
 export default function PhoneEntry() {
   const navigate = useNavigate()
+  const demo = useDemoLogin()
   const [phone, setPhone] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -46,8 +48,35 @@ export default function PhoneEntry() {
           <h1 className="font-display mt-8 text-[31px]">Enter your mobile number</h1>
           <p className="mt-2 text-muted">We'll use it to log you in. New here? We'll verify it with a one-time code.</p>
 
+          <div className="mt-6 rounded-2xl border border-dashed border-line-strong/60 bg-subtle/60 p-4 text-sm">
+            <p className="font-semibold">Just looking around?</p>
+            <Button
+              variant="outline"
+              size="sm"
+              fullWidth
+              className="mt-2"
+              loading={demo.busy}
+              onClick={() => void demo.start()}
+              icon={<Sparkles className="size-4" />}
+            >
+              Try the demo account
+            </Button>
+            {demo.error && <p className="mt-2 text-xs text-loss">{demo.error}</p>}
+            <p className="mt-2 text-xs text-muted">
+              Or log in with <span className="font-semibold text-ink">98765 43210</span> · PIN{' '}
+              <span className="font-semibold text-ink">{DEMO_PIN}</span>{' '}
+              <button
+                type="button"
+                onClick={() => setPhone(DEMO_PHONE)}
+                className="font-semibold text-primary underline-offset-2 hover:underline"
+              >
+                Use demo number
+              </button>
+            </p>
+          </div>
+
           <TextField
-            className="mt-8"
+            className="mt-6"
             label="Mobile number"
             prefix="+91"
             value={phone}
@@ -62,20 +91,6 @@ export default function PhoneEntry() {
             error={error}
           />
 
-          <div className="mt-6 rounded-2xl border border-dashed border-line-strong/60 bg-subtle/60 p-4 text-sm">
-            <p className="font-semibold">Demo account</p>
-            <p className="mt-0.5 text-muted">
-              Phone <span className="font-semibold text-ink">98765 43210</span> · PIN{' '}
-              <span className="font-semibold text-ink">1234</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => setPhone('9876543210')}
-              className="mt-2 text-sm font-semibold text-primary underline-offset-2 hover:underline"
-            >
-              Use demo number
-            </button>
-          </div>
         </div>
 
         <Button type="submit" size="lg" fullWidth loading={busy} disabled={!valid}>
